@@ -1,4 +1,4 @@
-"""TernakScan AI: skrining PMK dan LSD pada sapi dari foto."""
+"""Cattle Disease Classification: skrining PMK dan LSD pada sapi dari foto."""
 from pathlib import Path
 
 import matplotlib
@@ -28,7 +28,7 @@ ubah = transforms.Compose([
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
 ])
 
-st.set_page_config(page_title="TernakScan AI", page_icon="🐄", layout="wide")
+st.set_page_config(page_title="Cattle Disease Classification", page_icon="🐄", layout="wide")
 
 
 @st.cache_resource
@@ -148,7 +148,7 @@ menjadi 5.220 gambar setelah data train diaugmentasi.
 """)
 
 
-st.title("🐄 TernakScan AI")
+st.title("🐄 Cattle Disease Classification")
 st.write("Skrining awal penyakit mulut dan kuku (PMK) dan lumpy skin disease (LSD) pada sapi dari foto.")
 tab1, tab2, tab3 = st.tabs(["Periksa foto", "Performa model", "Tentang"])
 with tab1:

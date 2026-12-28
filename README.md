@@ -1,4 +1,4 @@
-# TernakScan AI
+# Cattle Disease Classification
 
 Web-Based Classification of Foot-and-Mouth Disease (FMD) and Lumpy Skin Disease (LSD) in Cattle Using EfficientNetB0 and ResNet50.
 
