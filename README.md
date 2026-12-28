@@ -4,7 +4,7 @@ Web-Based Classification of Foot-and-Mouth Disease (FMD) and Lumpy Skin Disease 
 
 Proyek Ujian Akhir Praktikum Pembelajaran Mesin, Universitas Muhammadiyah Malang.
 
-**Demo langsung:** menyusul setelah deploy
+**Demo langsung:** https://cattle-disease-classification.streamlit.app/
 
 ## Deskripsi proyek
 
