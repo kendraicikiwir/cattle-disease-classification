@@ -2,7 +2,7 @@
 
 Web-Based Classification of Foot-and-Mouth Disease (FMD) and Lumpy Skin Disease (LSD) in Cattle Using EfficientNetB0 and ResNet50.
 
-Proyek Ujian Akhir Praktikum Pembelajaran Mesin, Universitas Muhammadiyah Malang.
+Proyek Ujian Akhir Praktikum Pembelajaran Mesin
 
 **Demo langsung:** https://cattle-disease-classification.streamlit.app/
 
