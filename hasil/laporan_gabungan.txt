@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+         fmd      0.969     0.838     0.899        37
+         lsd      0.959     0.986     0.972        71
+       sehat      0.980     1.000     0.990       144
+
+    accuracy                          0.972       252
+   macro avg      0.969     0.941     0.953       252
+weighted avg      0.972     0.972     0.971       252

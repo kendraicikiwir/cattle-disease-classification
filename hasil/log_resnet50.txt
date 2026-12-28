@@ -1,0 +1,13 @@
+Kelas: ['fmd', 'lsd', 'sehat'] | jumlah: [692, 1336, 2688] | alat: cuda
+kepala  1 | train loss 0.573 f1 0.837 | val loss 0.343 akurasi 0.873 f1 0.834 | 22 dtk
+kepala  2 | train loss 0.433 f1 0.904 | val loss 0.311 akurasi 0.901 f1 0.865 | 21 dtk
+penuh  1 | train loss 0.305 f1 0.968 | val loss 0.183 akurasi 0.960 f1 0.947 | 46 dtk
+penuh  2 | train loss 0.241 f1 0.999 | val loss 0.176 akurasi 0.968 f1 0.954 | 46 dtk
+penuh  3 | train loss 0.234 f1 1.000 | val loss 0.169 akurasi 0.968 f1 0.958 | 46 dtk
+penuh  4 | train loss 0.232 f1 1.000 | val loss 0.165 akurasi 0.968 f1 0.957 | 46 dtk
+penuh  5 | train loss 0.229 f1 1.000 | val loss 0.167 akurasi 0.960 f1 0.950 | 46 dtk
+penuh  6 | train loss 0.229 f1 1.000 | val loss 0.167 akurasi 0.960 f1 0.944 | 46 dtk
+penuh  7 | train loss 0.227 f1 1.000 | val loss 0.172 akurasi 0.960 f1 0.946 | 46 dtk
+Berhenti lebih awal, F1 validasi tidak naik lagi
+Memori GPU terpakai (MB): 1805
+Selesai. F1 validasi terbaik: 0.9577

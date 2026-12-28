@@ -1,0 +1,3 @@
+# tambahan untuk menjalankan kode di folder src
+scikit-learn
+imagehash
