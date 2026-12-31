@@ -6,6 +6,8 @@ Proyek Ujian Akhir Praktikum Pembelajaran Mesin
 
 **Demo langsung:** https://cattle-disease-classification.streamlit.app/
 
+**Notebook:** [klasifikasi_penyakit_sapi.ipynb](notebook/klasifikasi_penyakit_sapi.ipynb) ([buka di Colab](https://colab.research.google.com/github/kendraicikiwir/cattle-disease-classification/blob/main/notebook/klasifikasi_penyakit_sapi.ipynb)), berisi alur data, training, dan evaluasi. Training aslinya dijalankan di laptop lewat `src/04_latih.py`.
+
 ## Deskripsi proyek
 
 Penyakit mulut dan kuku (PMK) dan lumpy skin disease (LSD) mudah menyebar antar sapi. Peternak sering baru sadar setelah gejalanya parah, padahal dokter hewan tidak selalu dekat. Proyek ini membuat aplikasi web untuk skrining awal: pengguna mengunggah foto sapi, lalu model memperkirakan apakah foto itu menunjukkan **PMK**, **LSD**, atau **sehat**.
@@ -102,8 +104,9 @@ python src/06_siapkan_web.py
 ```
 app.py          aplikasi Streamlit
 src/            kode data, training, dan evaluasi
+notebook/       ringkasan data, training, dan evaluasi
 web/            model untuk web (float16), foto contoh, dan gaya tampilan
-hasil/          tabel, grafik, dan log training
+hasil/          tabel, grafik, log training, dan daftar pembagian foto
 ```
 
 Sebagian kode dan dokumentasi dibuat dengan bantuan Claude (AI).
