@@ -1,4 +1,5 @@
 """Cattle Disease Classification: skrining PMK dan LSD pada sapi dari foto."""
+import base64
 from pathlib import Path
 
 import matplotlib
@@ -74,16 +75,63 @@ def tempel_peta(foto, peta):
     return Image.fromarray((np.asarray(foto) * 0.6 + warna * 0.4).astype("uint8"))
 
 
+def pakai_contoh(kelas):
+    # ganti key uploader supaya foto unggahan sebelumnya dikosongkan
+    st.session_state.contoh = kelas
+    st.session_state.nomor += 1
+
+
+def hapus_contoh():
+    st.session_state.contoh = None
+
+
+def pilih_foto():
+    """Kolom kiri: unggah foto atau pakai contoh, lalu pilih model."""
+    st.session_state.setdefault("contoh", None)
+    st.session_state.setdefault("nomor", 0)
+
+    st.subheader("Pilih foto sapi")
+    berkas = st.file_uploader("Unggah foto (JPG, PNG, atau WEBP)", type=["jpg", "jpeg", "png", "webp"],
+                              key=f"unggah{st.session_state.nomor}", on_change=hapus_contoh)
+    st.write("Atau coba foto contoh:")
+    with st.container(horizontal=True, gap="small"):
+        for k, nama in SINGKAT.items():
+            with st.container(width=92, gap="small"):
+                st.image(f"web/contoh/{k}.jpg", width="stretch")
+                st.button(nama, key=f"contoh_{k}", on_click=pakai_contoh, args=(k,), width="stretch",
+                          type="primary" if st.session_state.contoh == k else "secondary")
+    pilihan = st.radio("Model", [*NAMA_MODEL, "Gabungan keduanya"], horizontal=True)
+
+    contoh = st.session_state.contoh
+    return berkas or (f"web/contoh/{contoh}.jpg" if contoh else None), pilihan
+
+
+def kartu_hasil(peluang, utama):
+    baris = "".join(
+        f'<div class="baris {k}"><span>{SINGKAT[k]}</span>'
+        f'<div class="jalur"><div class="isi" style="width:{v:.1%}"></div></div>'
+        f'<span class="angka">{v:.1%}</span></div>'
+        for k, v in sorted(peluang.items(), key=lambda t: -t[1]))
+    st.markdown(f'<div class="hasil {utama}"><h3>{INFO[utama][0]}</h3>'
+                f'<p>Keyakinan model: {peluang[utama]:.0%}</p>{baris}</div>', unsafe_allow_html=True)
+
+
 def halaman_periksa():
-    kiri, kanan = st.columns([1, 1.2], gap="large")
+    kiri, kanan = st.columns([1, 1.5], gap="large")
     with kiri:
-        st.subheader("Foto sapi")
-        berkas = st.file_uploader("Unggah foto (JPG, PNG, atau WEBP)", type=["jpg", "jpeg", "png", "webp"])
-        contoh = st.pills("Atau coba foto contoh", list(SINGKAT), format_func=SINGKAT.get)
-        pilihan = st.radio("Model", [*NAMA_MODEL, "Gabungan keduanya"], horizontal=True)
-        sumber = berkas or (f"web/contoh/{contoh}.jpg" if contoh else None)
+        sumber, pilihan = pilih_foto()
+
+    with kanan:
+        st.subheader("Hasil skrining")
         if sumber is None:
-            st.info("Pilih foto dulu. Usahakan bagian yang dicurigai (mulut, kuku, atau kulit) terlihat jelas.")
+            with st.container(border=True):
+                st.markdown("""
+Belum ada foto. Supaya hasilnya lebih baik:
+
+- Foto bagian yang dicurigai dari dekat: mulut, kuku, atau kulit.
+- Pastikan foto terang dan tidak buram.
+- Satu foto untuk satu sapi.
+""")
             return
         try:
             foto = ImageOps.exif_transpose(Image.open(sumber)).convert("RGB")
@@ -91,45 +139,60 @@ def halaman_periksa():
             st.error("Foto tidak bisa dibaca. Coba file lain.")
             return
         foto.thumbnail((900, 900))
-        st.image(foto, width="stretch")
 
-    with kanan:
         dipakai = [NAMA_MODEL[pilihan]] if pilihan in NAMA_MODEL else list(NAMA_MODEL.values())
         with st.spinner("Menganalisis foto..."):
             hasil = [prediksi(n, foto) for n in dipakai]
         peluang = {k: float(np.mean([h[0][k] for h in hasil])) for k in hasil[0][0]}
         utama = max(peluang, key=peluang.get)
-        judul, saran = INFO[utama]
 
-        st.subheader("Hasil skrining")
-        st.markdown(f"### {judul}")
-        st.caption(f"Keyakinan model: {peluang[utama]:.0%}")
-        for k, v in sorted(peluang.items(), key=lambda t: -t[1]):
-            st.progress(v, text=f"{SINGKAT[k]}: {v:.1%}")
+        kartu_hasil(peluang, utama)
         if peluang[utama] < 0.6:
             st.warning("Model kurang yakin. Coba foto yang lebih dekat dan terang.")
-        st.markdown(f"**Saran:** {saran}")
+        st.markdown(f"**Saran:** {INFO[utama][1]}")
 
         st.markdown("**Bagian yang dilihat model** (merah = paling berpengaruh)")
-        for kolom, n, (_, peta) in zip(st.columns(len(hasil)), dipakai, hasil):
+        kolom = st.columns(len(hasil) + 1)
+        kolom[0].image(foto, caption="Foto asli", width="stretch")
+        for kol, n, (_, peta) in zip(kolom[1:], dipakai, hasil):
             nama = next(k for k, v in NAMA_MODEL.items() if v == n)
-            kolom.image(tempel_peta(foto, peta), caption=nama, width="stretch")
+            kol.image(tempel_peta(foto, peta), caption=nama, width="stretch")
         st.caption("Hasil ini hanya skrining awal, bukan diagnosis. Model selalu memilih satu dari tiga kelas, "
                    "termasuk kalau fotonya bukan sapi.")
 
 
 def halaman_model():
-    st.subheader("Perbandingan model di data test (252 foto)")
-    if Path("hasil/perbandingan.csv").exists():
-        df = pd.read_csv("hasil/perbandingan.csv")
-        df["model"] = df.model.map({**{v: k for k, v in NAMA_MODEL.items()}, "gabungan": "Gabungan keduanya"})
-        st.dataframe(df.rename(columns={
-            "model": "Model", "akurasi": "Akurasi", "akurasi_95": "Rentang 95% akurasi", "macro_f1": "Macro F1",
-            "f1_95": "Rentang 95% F1", "parameter_juta": "Parameter (juta)"}).round(3), hide_index=True)
-    for file, teks in (("confusion_matrix", "Confusion matrix"), ("kurva_training", "Kurva training"),
-                       ("gradcam", "Contoh Grad-CAM dari foto test")):
-        if Path(f"hasil/{file}.png").exists():
-            st.image(f"hasil/{file}.png", caption=teks)
+    nama_model = {**{v: k for k, v in NAMA_MODEL.items()}, "gabungan": "Gabungan keduanya"}
+    tebakan = pd.read_csv("hasil/prediksi_test.csv")
+    df = pd.read_csv("hasil/perbandingan.csv")
+
+    st.subheader("Hasil ResNet50 di 252 foto test")
+    resnet = df[df.model == "resnet50"].iloc[0]
+    pmk = tebakan[tebakan.asli == 0]
+    with st.container(horizontal=True):
+        st.metric("Akurasi", f"{resnet.akurasi:.1%}", border=True)
+        st.metric("Macro F1", f"{resnet.macro_f1:.3f}", border=True)
+        st.metric("PMK yang dikenali", f"{(pmk.resnet50 == 0).sum()} dari {len(pmk)}", border=True)
+
+    st.subheader("Foto yang ditebak benar per kelas")
+    tabel = {}
+    for m, nama in nama_model.items():
+        benar = (tebakan[m] == tebakan.asli).groupby(tebakan.asli).agg(["sum", "count"])
+        tabel[nama] = [f"{b} dari {n}" for b, n in benar.values]
+    st.table(pd.DataFrame(tabel, index=list(SINGKAT.values())))
+    st.write("Akurasi kedua model sama. ResNet50 dipakai sebagai pilihan awal karena lebih sedikit melewatkan PMK, "
+             "tapi selisihnya kecil.")
+
+    st.subheader("Angka lengkap")
+    df["model"] = df.model.map(nama_model)
+    st.dataframe(df.rename(columns={
+        "model": "Model", "akurasi": "Akurasi", "akurasi_95": "Rentang 95% akurasi", "macro_f1": "Macro F1",
+        "f1_95": "Rentang 95% F1", "parameter_juta": "Parameter (juta)"}).round(3), hide_index=True)
+
+    st.subheader("Grafik")
+    st.image("hasil/confusion_matrix.png", caption="Confusion matrix (fmd = PMK)")
+    st.image("hasil/kurva_training.png", caption="Kurva training")
+    st.image("hasil/gradcam.png", caption="Contoh Grad-CAM dari foto test")
 
 
 def halaman_tentang():
@@ -148,8 +211,13 @@ menjadi 5.220 gambar setelah data train diaugmentasi.
 """)
 
 
-st.title("🐄 Cattle Disease Classification")
-st.write("Skrining awal penyakit mulut dan kuku (PMK) dan lumpy skin disease (LSD) pada sapi dari foto.")
+gaya = Path("web/gaya.css").read_text(encoding="utf-8")
+foto_kepala = base64.b64encode(Path("web/contoh/sehat.jpg").read_bytes()).decode()
+st.markdown(f"<style>{gaya}</style>", unsafe_allow_html=True)
+st.markdown(f"""<div class="kepala"><div class="kepala-teks"><h1>Cattle Disease Classification</h1>
+<p>Skrining awal penyakit mulut dan kuku (PMK) dan lumpy skin disease (LSD) pada sapi dari foto.</p></div>
+<div class="kepala-foto" style="background-image:url(data:image/jpeg;base64,{foto_kepala})"></div></div>""",
+            unsafe_allow_html=True)
 tab1, tab2, tab3 = st.tabs(["Periksa foto", "Performa model", "Tentang"])
 with tab1:
     halaman_periksa()

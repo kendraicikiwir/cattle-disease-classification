@@ -102,7 +102,7 @@ python src/06_siapkan_web.py
 ```
 app.py          aplikasi Streamlit
 src/            kode data, training, dan evaluasi
-web/            model untuk web (float16) dan foto contoh
+web/            model untuk web (float16), foto contoh, dan gaya tampilan
 hasil/          tabel, grafik, dan log training
 ```
 

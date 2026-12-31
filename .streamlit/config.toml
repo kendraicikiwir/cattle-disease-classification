@@ -1,9 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#2F6B3C"
-backgroundColor = "#FBFAF5"
-secondaryBackgroundColor = "#EEF1E6"
-textColor = "#23301F"
+primaryColor = "#1F5A3A"
+backgroundColor = "#F7F9F6"
+secondaryBackgroundColor = "#E8EEE6"
+textColor = "#1C2A21"
+borderColor = "#D3DDD2"
+baseRadius = "10px"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap, sans-serif"
 
 [server]
 maxUploadSize = 10
