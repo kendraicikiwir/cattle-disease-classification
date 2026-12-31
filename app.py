@@ -2,6 +2,7 @@
 import base64
 from pathlib import Path
 
+import altair as alt
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -161,6 +162,19 @@ Belum ada foto. Supaya hasilnya lebih baik:
                    "termasuk kalau fotonya bukan sapi.")
 
 
+def gambar_matriks(tebakan, m, nama):
+    label = list(SINGKAT.values())
+    df = pd.crosstab(tebakan.asli, tebakan[m]).stack().reset_index(name="jumlah")
+    df["Asli"], df["Tebakan"] = df.asli.map(dict(enumerate(label))), df[m].map(dict(enumerate(label)))
+    dasar = alt.Chart(df, title=nama, height=260).encode(
+        x=alt.X("Tebakan:N", sort=label, axis=alt.Axis(labelAngle=0)), y=alt.Y("Asli:N", sort=label))
+    kotak = dasar.mark_rect(cornerRadius=6).encode(
+        color=alt.Color("jumlah:Q", scale=alt.Scale(range=["#1B3527", "#8FD3A0"]), legend=None))
+    angka = dasar.mark_text(fontSize=18, fontWeight="bold").encode(
+        text="jumlah:Q", color=alt.condition("datum.jumlah > 100", alt.value("#10231A"), alt.value("#EAF2EA")))
+    return kotak + angka
+
+
 def halaman_model():
     nama_model = {**{v: k for k, v in NAMA_MODEL.items()}, "gabungan": "Gabungan keduanya"}
     tebakan = pd.read_csv("hasil/prediksi_test.csv")
@@ -189,10 +203,22 @@ def halaman_model():
         "model": "Model", "akurasi": "Akurasi", "akurasi_95": "Rentang 95% akurasi", "macro_f1": "Macro F1",
         "f1_95": "Rentang 95% F1", "parameter_juta": "Parameter (juta)"}).round(3), hide_index=True)
 
-    st.subheader("Grafik")
-    st.image("hasil/confusion_matrix.png", caption="Confusion matrix (fmd = PMK)")
-    st.image("hasil/kurva_training.png", caption="Kurva training")
-    st.image("hasil/gradcam.png", caption="Contoh Grad-CAM dari foto test")
+    st.subheader("Confusion matrix")
+    st.write("Baris adalah kelas asli, kolom adalah tebakan model.")
+    for kolom, (nama, m) in zip(st.columns(2), NAMA_MODEL.items()):
+        kolom.altair_chart(gambar_matriks(tebakan, m, nama), width="stretch")
+
+    st.subheader("Kurva training")
+    riwayat = pd.concat([pd.read_json(f"hasil/riwayat_{m}.json").assign(Model=nama) for nama, m in NAMA_MODEL.items()])
+    for kolom, isi, judul in zip(st.columns(2), ("val_f1", "val_loss"), ("Macro F1 validasi", "Loss validasi")):
+        kolom.altair_chart(alt.Chart(riwayat, title=judul, height=280).mark_line(point=True).encode(
+            x=alt.X("epoch:Q", title="Epoch", axis=alt.Axis(tickMinStep=1)),
+            y=alt.Y(f"{isi}:Q", title=None, scale=alt.Scale(zero=False)),
+            color=alt.Color("Model:N", sort=list(NAMA_MODEL), legend=alt.Legend(orient="bottom", title=None)),
+            tooltip=["Model", "epoch", alt.Tooltip(isi, format=".3f")]), width="stretch")
+
+    with st.expander("Contoh Grad-CAM dari foto test"):
+        st.image("hasil/gradcam.png", caption="Baris atas foto asli, lalu EfficientNetB0 dan ResNet50 (fmd = PMK)")
 
 
 def halaman_tentang():

@@ -1,21 +1,22 @@
 .block-container { max-width: 1120px; padding-top: 4rem; }
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] p { color: #10231A; font-weight: 700; }
 
 /* kepala halaman */
-.kepala { display: flex; background: #1F4A33; border-radius: 16px; overflow: hidden; margin-bottom: .5rem; }
+.kepala { display: flex; background: #27613F; border-radius: 16px; overflow: hidden; margin-bottom: .5rem; }
 .kepala-teks { flex: 1; padding: 2.25rem 2.5rem; }
 .kepala h1 { color: #fff; font-size: 2.3rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; padding: 0; margin: 0 0 .75rem; }
-.kepala p { color: #DCE8DE; font-size: 1.05rem; line-height: 1.55; max-width: 34rem; margin: 0; }
+.kepala p { color: #E3F0E5; font-size: 1.05rem; line-height: 1.55; max-width: 34rem; margin: 0; }
 .kepala-foto { width: 34%; background-size: cover; background-position: 35% 40%; }
 
 /* kartu hasil, warnanya mengikuti kelas */
-.fmd { --warna: #B3372B; --muda: #FBEDEB; }
-.lsd { --warna: #8F5600; --muda: #FBF1DF; }
-.sehat { --warna: #1F6B40; --muda: #E6F2E9; }
+.fmd { --warna: #FF9F92; --muda: #3B1F1B; }
+.lsd { --warna: #F3B95A; --muda: #35290F; }
+.sehat { --warna: #8FD3A0; --muda: #1A3B28; }
 .hasil { background: var(--muda); border: 1px solid var(--warna); border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.75rem; }
 .hasil h3 { color: var(--warna); font-size: 1.55rem; font-weight: 700; line-height: 1.25; padding: 0; margin: 0 0 .25rem; }
 .hasil p { margin: 0; }
 .baris { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; gap: .75rem; align-items: center; margin-top: .7rem; }
-.jalur { height: 10px; border-radius: 5px; background: #fff; overflow: hidden; }
+.jalur { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .13); overflow: hidden; }
 .isi { height: 100%; background: var(--warna); }
 .angka { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 

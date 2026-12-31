@@ -1,11 +1,13 @@
 [theme]
-base = "light"
-primaryColor = "#1F5A3A"
-backgroundColor = "#F7F9F6"
-secondaryBackgroundColor = "#E8EEE6"
-textColor = "#1C2A21"
-borderColor = "#D3DDD2"
+base = "dark"
+primaryColor = "#8FD3A0"
+backgroundColor = "#10231A"
+secondaryBackgroundColor = "#1B3527"
+textColor = "#EAF2EA"
+borderColor = "#345441"
 baseRadius = "10px"
+chartCategoricalColors = ["#8FD3A0", "#F3B95A"]
+dataframeHeaderBackgroundColor = "#1B3527"
 font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap, sans-serif"
 
 [server]
